@@ -6,6 +6,7 @@ void menu();
 
 class user
 {
+private:
     string name;
     string pass;
     string empid;
@@ -235,7 +236,10 @@ public:
     }
 };
 
-class Room
+
+    void returnToMenu();
+
+    class Room
 {
     string number;
     string capacity;
@@ -252,6 +256,11 @@ public:
         return number == roomNum;
     }
 
+    bool operator!=(const string& roomNum) const
+    {
+        return number != roomNum;
+    }
+
     friend ostream& operator<<(ostream& os, const Room& r)
     {
         os << "\tRoom Number: " << r.number << "\n";
@@ -259,8 +268,6 @@ public:
         os << "\tRent (per day): " << r.rent << "\n";
         return os;
     }
-
-
 };
 
 class RoomManager
@@ -305,7 +312,6 @@ public:
         }
     }
 
-
     void showAllRooms()
     {
         system("cls");
@@ -335,29 +341,39 @@ public:
     }
 
     void searchRoom()
-    {
-        system("cls");
-        string roomNum;
-        cout << "\n\tEnter Room Number: ";
-        getline(cin, roomNum);
+{
+    system("cls");
+    string roomNum;
+    cout << "\n\tEnter Room Number: ";
+    getline(cin, roomNum);
 
-        ifstream file("room.txt", ios::binary);
-        Room r;
-        bool found = false;
-        while (file.read(reinterpret_cast<char*>(&r), sizeof(Room)))
+    ifstream file("room.txt");
+    string line;
+    bool found = false;
+
+    while (getline(file, line))
+    {
+        stringstream ss(line);
+        string num, cap, rent;
+        getline(ss, num, '|');
+        getline(ss, cap, '|');
+        getline(ss, rent, '|');
+
+        Room r(num, cap, rent);
+        if (r == roomNum)
         {
-            if (r == roomNum)
-            {
-                cout << "\n\tRoom Available\n\n" << r;
-                found = true;
-                break;
-            }
+            cout << "\n\tRoom Available\n\n" << r;
+            found = true;
+            break;
         }
-        file.close();
-        if (!found) cout << "\n\tRoom Not Found\n";
-        returnToMenu();
     }
 
+    file.close();
+    if (!found)
+        cout << "\n\tRoom Not Found\n";
+
+    returnToMenu();
+}
 
     void addRoom()
     {
@@ -385,7 +401,6 @@ public:
         returnToMenu();
     }
 
-
     void deleteRoom()
     {
         system("cls");
@@ -409,7 +424,7 @@ public:
             if (num == roomNum)
             {
                 deleted = true;
-                continue; // skip writing this line
+                continue;
             }
 
             temp << num << "|" << cap << "|" << rent << "\n";
@@ -429,6 +444,7 @@ public:
     }
 
 
+
 private:
     void returnToMenu()
     {
@@ -446,85 +462,29 @@ private:
 
 
 
-///////////////////////////GUEST INFO/////////////////////////////////////////////
-
-
-
-
-
 class Guest_info
 {
 private:
     string name, number, nid, address, email, room, in, out;
 
 public:
-    // Getters
-    string get_name()
-    {
-        return name;
-    }
-    string get_number()
-    {
-        return number;
-    }
-    string get_nid()
-    {
-        return nid;
-    }
-    string get_address()
-    {
-        return address;
-    }
-    string get_email()
-    {
-        return email;
-    }
-    string get_room()
-    {
-        return room;
-    }
-    string get_in()
-    {
-        return in;
-    }
-    string get_out()
-    {
-        return out;
-    }
+    string get_name() { return name; }
+    string get_number() { return number; }
+    string get_nid() { return nid; }
+    string get_address() { return address; }
+    string get_email() { return email; }
+    string get_room() { return room; }
+    string get_in() { return in; }
+    string get_out() { return out; }
 
-    // Setters
-    void set_name(string val)
-    {
-        name = val;
-    }
-    void set_number(string val)
-    {
-        number = val;
-    }
-    void set_nid(string val)
-    {
-        nid = val;
-    }
-    void set_address(string val)
-    {
-        address = val;
-    }
-    void set_email(string val)
-    {
-        email = val;
-    }
-    void set_room(string val)
-    {
-        room = val;
-    }
-    void set_in(string val)
-    {
-        in = val;
-    }
-    void set_out(string val)
-    {
-        out = val;
-    }
+    void set_name(string val) { name = val; }
+    void set_number(string val) { number = val; }
+    void set_nid(string val) { nid = val; }
+    void set_address(string val) { address = val; }
+    void set_email(string val) { email = val; }
+    void set_room(string val) { room = val; }
+    void set_in(string val) { in = val; }
+    void set_out(string val) { out = val; }
 
     // Load from line
     void fromLine(const string& line)
@@ -540,24 +500,53 @@ public:
         getline(ss, out, '|');
     }
 
-    // Convert to line
+
     string toLine() const
     {
         return name + "|" + number + "|" + nid + "|" + email + "|" + address + "|" +
                room + "|" + in + "|" + out;
     }
+
+
+    Guest_info& operator=(const Guest_info& other)
+    {
+        if (this != &other)
+        {
+            name = other.name;
+            number = other.number;
+            nid = other.nid;
+            address = other.address;
+            email = other.email;
+            room = other.room;
+            in = other.in;
+            out = other.out;
+        }
+        return *this;
+    }
+
+    bool operator<(const Guest_info& other) const
+    {
+        int d1, m1, y1, d2, m2, y2;
+        char dot;
+
+        stringstream ss1(in);
+        ss1 >> d1 >> dot >> m1 >> dot >> y1;
+
+        stringstream ss2(other.in);
+        ss2 >> d2 >> dot >> m2 >> dot >> y2;
+
+        if (y1 != y2) return y1 < y2;
+        if (m1 != m2) return m1 < m2;
+        return d1 < d2;
+    }
 };
-
-
-
 
 void all_info()
 {
     system("cls");
     cout << "\n\n\t\t******** HOTEL MANAGEMENT SYSTEM ********\n\n";
 
-    Guest_info sample;
-    int y = 1;
+    vector<Guest_info> guests;
     string line;
 
     ifstream fp("guest.txt");
@@ -569,19 +558,27 @@ void all_info()
 
     while (getline(fp, line))
     {
-        sample.fromLine(line);
-        cout << "\tGuest " << y++ << ":\n\n";
-        cout << "\t\tName: " << sample.get_name() << "\n";
-        cout << "\t\tPhone Number: " << sample.get_number() << "\n";
-        cout << "\t\tNID Number: " << sample.get_nid() << "\n";
-        cout << "\t\tEmail: " << sample.get_email() << "\n";
-        cout << "\t\tAddress: " << sample.get_address() << "\n";
-        cout << "\t\tRoom Number: " << sample.get_room() << "\n";
-        cout << "\t\tCheck-in Date: " << sample.get_in() << "\n";
-        cout << "\t\tCheck-out Date: " << sample.get_out() << "\n\n";
+        Guest_info temp;
+        temp.fromLine(line);
+        guests.push_back(temp);
+    }
+    fp.close();
+
+    sort(guests.begin(), guests.end());
+
+    for (size_t i = 0; i < guests.size(); ++i)
+    {
+        cout << "\tGuest " << i + 1 << ":\n\n";
+        cout << "\t\tName: " << guests[i].get_name() << "\n";
+        cout << "\t\tPhone Number: " << guests[i].get_number() << "\n";
+        cout << "\t\tNID Number: " << guests[i].get_nid() << "\n";
+        cout << "\t\tEmail: " << guests[i].get_email() << "\n";
+        cout << "\t\tAddress: " << guests[i].get_address() << "\n";
+        cout << "\t\tRoom Number: " << guests[i].get_room() << "\n";
+        cout << "\t\tCheck-in Date: " << guests[i].get_in() << "\n";
+        cout << "\t\tCheck-out Date: " << guests[i].get_out() << "\n\n";
     }
 
-    fp.close();
     cout << "\n\tMain menu?(y/n): ";
     char x;
     cin >> x;
@@ -589,6 +586,8 @@ void all_info()
     if (x == 'y' || x == 'Y') menu();
     else exit(0);
 }
+
+
 
 
 
@@ -637,6 +636,8 @@ void search_num()
     if (x == 'y' || x == 'Y') menu();
     else exit(0);
 }
+
+
 
 
 void search_name()
@@ -813,7 +814,7 @@ void delete_info()
         if (sample.get_room() == room_num && sample.get_in() == checkin)
         {
             deleted = true;
-            continue; // Skip writing this line
+            continue;
         }
 
         tmp << sample.toLine() << "\n";
@@ -896,7 +897,7 @@ void info()
 
 
 
-////////////////////////////////////////////////////
+
 
 class Reservation
 {
@@ -905,70 +906,50 @@ private:
     string number;
     string room;
     string checkin;
-    string time; // staying period
+    string time;
 
 public:
     Reservation() {}
     Reservation(string n, string num, string r, string in, string t)
         : name(n), number(num), room(r), checkin(in), time(t) {}
 
-    // Getters
-    string get_name() const
-    {
-        return name;
-    }
-    string get_number() const
-    {
-        return number;
-    }
-    string get_room() const
-    {
-        return room;
-    }
-    string get_checkin() const
-    {
-        return checkin;
-    }
-    string get_time() const
-    {
-        return time;
-    }
+    string get_name() const { return name; }
+    string get_number() const { return number; }
+    string get_room() const { return room; }
+    string get_checkin() const { return checkin; }
+    string get_time() const { return time; }
 
-    // Setters
-    void set_name(string n)
-    {
-        name = n;
-    }
-    void set_number(string n)
-    {
-        number = n;
-    }
-    void set_room(string r)
-    {
-        room = r;
-    }
-    void set_checkin(string c)
-    {
-        checkin = c;
-    }
-    void set_time(string t)
-    {
-        time = t;
-    }
+    void set_name(string n) { name = n; }
+    void set_number(string n) { number = n; }
+    void set_room(string r) { room = r; }
+    void set_checkin(string c) { checkin = c; }
+    void set_time(string t) { time = t; }
 
-    // Operator overloading for comparison
+
     bool operator==(const Reservation& r) const
     {
         return (room == r.room && checkin == r.checkin);
     }
 
-    // Friend function for direct file operations
+
+    Reservation operator+(const Reservation& other) const
+    {
+        Reservation merged;
+        merged.name = name + " & " + other.name;
+        merged.number = number + ", " + other.number;
+        merged.room = room;
+        merged.checkin = checkin;
+        int total_days = stoi(time) + stoi(other.time);
+        merged.time = to_string(total_days);
+        return merged;
+    }
+
+
     friend class ReservationManager;
     friend Reservation parseReservation(const string& line);
-
 };
 
-// ---------------------- Manager Class ------------------------------
+
 class ReservationManager
 {
 public:
@@ -978,7 +959,6 @@ public:
     void res_menu();
 };
 
-// ---------------------- Helper Function ----------------------------
 Reservation parseReservation(const string& line)
 {
     Reservation r;
@@ -991,7 +971,7 @@ Reservation parseReservation(const string& line)
     return r;
 }
 
-// ---------------------- Function Definitions ------------------------
+
 
 void ReservationManager::new_reservation()
 {
